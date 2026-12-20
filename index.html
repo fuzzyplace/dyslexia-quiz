@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do The Letters Behave? A free dyslexia screener</title>
+<meta name="description" content="A free, open-source dyslexia screener for adults. 24 questions, about four minutes, and your score at the end. No email. No payment. Not a diagnosis.">
+<meta property="og:title" content="Do The Letters Behave?">
+<meta property="og:description" content="A free dyslexia screener. 24 questions. Your score at the end, no email, no payment.">
+<meta name="theme-color" content="#140d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23140d10'/%3E%3Ctext x='32' y='46' font-family='Impact,Arial Black,sans-serif' font-size='40' text-anchor='middle' fill='%23ffd23f'%3Eb%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  /* colour tokens */
+  --night:#140d10; --stage:#120d1a; --ink:#1b0e12; --cream:#fbf1e4; --mist:#f3efff;
+  --sweet-amber:#c2621e; --sweet-umber:#5a230b; --sweet-deep:#1d0b05;
+  --angel-pink:#ff8cc6; --angel-plum:#8d2d78; --angel-deep:#2a0b24;
+  --price:#c3165f; --eau:#1ed760; --no:#ff5a4a; --yolk:#ffd23f; --violet:#8f86ff;
+  --bubblegum:#ff7ab6; --lilac:#c4baff; --coral:#ff838c; --sky:#6bc9ff; --mint:#62ff96;
+  --stamp-red:#d4152c;
+  /* type */
+  --display:Impact,"Arial Black",sans-serif;
+  --shout:"Arial Black",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --script:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;
+  /* space and shape */
+  --space-12:12px; --space-16:16px; --space-26:26px; --pill-h:54px;
+  --radius-sm:4px; --radius-md:8px; --radius-lg:16px; --radius-pill:99px;
+  --read:16px; --track:0; --lead:1.4;
+}
+body.comfort{--read:19px; --track:.035em; --lead:1.7}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--night);color:var(--cream);font-family:var(--body);font-size:var(--read);line-height:var(--lead);letter-spacing:var(--track);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity .8s}
+.glow.sweet{background:radial-gradient(ellipse 90% 55% at 50% -6%,var(--sweet-amber) 0%,var(--sweet-umber) 30%,var(--sweet-deep) 66%,var(--night) 100%)}
+.glow.angel{background:radial-gradient(ellipse 90% 55% at 50% -6%,var(--angel-pink) 0%,var(--angel-plum) 24%,var(--angel-deep) 62%,var(--night) 100%);opacity:0}
+body[data-scene="result"] .glow.sweet{opacity:0}
+body[data-scene="result"] .glow.angel{opacity:1}
+body[data-scene="quiz"] .glow.sweet{opacity:.45}
+.burst{position:fixed;left:50%;top:-6%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;z-index:0;pointer-events:none;opacity:.07;
+  background:repeating-conic-gradient(from 0deg,var(--cream) 0 6deg,transparent 6deg 18deg);animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-16) var(--space-26)}
+.wordmark{font-family:var(--display);font-size:24px;line-height:1;font-weight:900;letter-spacing:.01em;color:var(--cream);text-decoration:none}
+.wordmark b{color:var(--yolk);font-weight:900}
+.chip{font-family:var(--shout);font-style:italic;font-weight:900;font-size:11px;line-height:1.1;text-transform:uppercase;letter-spacing:.06em;
+  background:transparent;color:var(--cream);border:2px solid var(--cream);border-radius:var(--radius-pill);padding:8px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
+main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:8px var(--space-26) 80px}
+section{display:none}
+section.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.label{font-family:var(--shout);font-style:italic;font-weight:900;font-size:11px;line-height:1.1;text-transform:uppercase;letter-spacing:.08em;color:var(--yolk)}
+.label.lg{font-size:16px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(50px,14vw,96px);line-height:.9;margin:18px 0 var(--space-16);text-transform:uppercase;letter-spacing:.005em;text-shadow:4px 4px 0 var(--stamp-red)}
+h1 .flip{display:inline-block;transform:scaleX(-1);color:var(--yolk)}
+h1 .nb{white-space:nowrap}
+h2{font-family:var(--display);font-weight:900;font-size:44px;line-height:1;margin:0 0 var(--space-12);text-transform:uppercase}
+.script{font-family:var(--script);font-size:clamp(34px,8vw,58px);line-height:1.1;color:var(--cream);margin:0;transform:rotate(-3deg);transform-origin:left}
+p{margin:0 0 var(--space-16)}
+.say{font-size:calc(var(--read) - 1px);opacity:.82}
+a{color:var(--yolk)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:var(--pill-h);padding:0 var(--space-26);border:0;border-radius:var(--radius-pill);
+  background:var(--cream);color:var(--ink);font-family:var(--body);font-weight:800;font-size:18px;line-height:1.1;letter-spacing:var(--track);cursor:pointer;text-decoration:none;
+  transition:transform .12s,box-shadow .12s;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.pill:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.45)}
+.pill:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.pill.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:3px}
+.facts{display:flex;flex-wrap:wrap;gap:var(--space-12);margin:var(--space-26) 0;padding:0;list-style:none}
+.facts li{background:rgba(20,13,16,.55);border:1px solid rgba(251,241,228,.25);border-radius:var(--radius-md);padding:10px 14px}
+.facts strong{display:block;font-family:var(--display);font-size:24px;line-height:1;color:var(--yolk)}
+.facts span{font-size:13px;opacity:.85}
+.note{background:rgba(20,13,16,.6);border:1px solid rgba(251,241,228,.2);border-radius:var(--radius-lg);padding:var(--space-16);margin-top:var(--space-26);font-size:calc(var(--read) - 2px)}
+/* quiz */
+.bar{height:10px;border-radius:var(--radius-pill);background:rgba(251,241,228,.16);overflow:hidden;margin:10px 0 var(--space-26)}
+.bar i{display:block;height:100%;width:0;background:var(--yolk);border-radius:var(--radius-pill);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.meta{display:flex;justify-content:space-between;align-items:baseline}
+.card{background:rgba(18,13,26,.78);border:1px solid rgba(243,239,255,.16);border-radius:var(--radius-lg);padding:var(--space-26);backdrop-filter:blur(6px)}
+.card.swap{animation:swap .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateX(26px) rotate(1deg)}to{opacity:1;transform:none}}
+.q{font-size:calc(var(--read) + 7px);line-height:1.3;font-weight:700;margin:10px 0 var(--space-26);color:var(--mist);min-height:3.9em}
+.opts{display:grid;gap:var(--space-12)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:var(--pill-h);padding:0 22px;border:0;border-radius:var(--radius-pill);background:var(--cream);color:var(--ink);
+  font-family:var(--body);font-weight:800;font-size:18px;letter-spacing:var(--track);text-align:left;cursor:pointer;transition:transform .12s,background .12s}
+.opt:hover{transform:translateX(6px)}
+.opt kbd{font-family:var(--shout);font-style:italic;font-size:11px;font-weight:900;width:24px;height:24px;display:grid;place-items:center;border-radius:var(--radius-sm);background:var(--ink);color:var(--cream);flex:none}
+.opt.picked{background:var(--yolk);transform:scale(.98)}
+.under{display:flex;justify-content:space-between;align-items:center;margin-top:var(--space-16);min-height:40px}
+.link{background:none;border:0;color:var(--cream);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;opacity:.8;padding:8px 0}
+.link[disabled]{visibility:hidden}
+/* result */
+.dial{display:flex;align-items:flex-end;gap:10px;margin:6px 0 0}
+.score{font-family:var(--display);font-weight:900;font-size:clamp(120px,34vw,200px);line-height:.82;color:var(--cream);text-shadow:6px 6px 0 var(--stamp-red)}
+.of{font-family:var(--display);font-size:44px;line-height:1;opacity:.7;padding-bottom:10px}
+.scale{position:relative;height:16px;border-radius:var(--radius-pill);margin:var(--space-26) 0 6px;background:linear-gradient(90deg,var(--sky) 0 28%,var(--lilac) 28% 58%,var(--bubblegum) 58% 100%)}
+.scale b{position:absolute;top:-7px;width:6px;height:30px;margin-left:-3px;border-radius:3px;background:var(--cream);box-shadow:0 0 0 3px var(--night);left:0;transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
+.ticks{display:flex;font-size:12px;opacity:.85;margin-bottom:var(--space-26)}
+.ticks span:nth-child(1){width:28%}.ticks span:nth-child(2){width:30%}.ticks span:nth-child(3){width:42%}
+.panel{background:rgba(20,13,16,.66);border:1px solid rgba(251,241,228,.2);border-radius:var(--radius-lg);padding:var(--space-26);margin-top:var(--space-16)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin-bottom:14px}
+.row .track{grid-column:1/-1;height:10px;border-radius:var(--radius-pill);background:rgba(251,241,228,.16);overflow:hidden}
+.row .track i{display:block;height:100%;width:0;border-radius:var(--radius-pill);transition:width 1s cubic-bezier(.2,.8,.2,1) .2s}
+.row .num{font-family:var(--shout);font-style:italic;font-weight:900;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--space-16);padding:0;list-style:none}
+.tags li{font-family:var(--shout);font-style:italic;font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:7px 12px;border-radius:var(--radius-sm);background:var(--yolk);color:var(--stage)}
+.tags li.off{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1px rgba(251,241,228,.4);opacity:.6}
+ul.plain{margin:0 0 var(--space-16);padding-left:20px}
+ul.plain li{margin-bottom:8px}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-12);margin-top:var(--space-26)}
+footer{position:relative;z-index:2;text-align:center;font-size:13px;opacity:.75;padding:0 var(--space-26) 40px}
+canvas#confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
+@media (max-width:480px){.card,.panel{padding:var(--space-16)} h2{font-size:36px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-scene="intro">
+<div class="glow sweet"></div><div class="glow angel"></div><div class="burst" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header>
+  <a class="wordmark" href="./" aria-label="Do The Letters Behave? Home">letters <b>b</b>ehave.</a>
+  <button class="chip" id="comfort" aria-pressed="false" title="Bigger text and more space between letters and lines">Easy read</button>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <section id="intro" class="on">
+    <p class="label lg">Tonight's question</p>
+    <h1>Do the letters <span class="nb"><span class="flip" aria-hidden="true">b</span><span style="position:absolute;left:-9999px">b</span>ehave?</span></h1>
+    <p class="script">a free dyslexia screener</p>
+    <p style="margin-top:26px">Twenty-four questions about reading, spelling, words, directions and school. Answer for how things usually go. You get your score at the end.</p>
+    <ul class="facts">
+      <li><strong>24</strong><span>questions</span></li>
+      <li><strong>4 min</strong><span>give or take</span></li>
+      <li><strong>$0</strong><span>no email either</span></li>
+      <li><strong>0</strong><span>answers leave your device</span></li>
+    </ul>
+    <button class="pill" id="start">Start the show</button>
+    <div class="note"><strong>Not a diagnosis.</strong> This is a screener. It spots patterns worth a closer look. Only a qualified assessor can tell you whether you are dyslexic. It is written for adults, about the language you read best.</div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" aria-live="polite">
+    <div class="meta"><span class="label" id="round">Round 1: Reading</span><span class="label" id="count">1 / 24</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="progress"><i id="fill"></i></div>
+    <div class="card" id="card">
+      <span class="label" id="qno">Question 1</span>
+      <p class="q" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="under">
+      <button class="link" id="back" disabled>Back one</button>
+      <span class="say" id="quip">Keys 1 to 4 work too.</span>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result">
+    <p class="script">and the score is</p>
+    <div class="dial"><div class="score" id="score" aria-live="polite">0</div><div class="of">/ 100</div></div>
+    <div class="scale" aria-hidden="true"><b id="needle"></b></div>
+    <div class="ticks" aria-hidden="true"><span>Few signs</span><span>Some signs</span><span>Many signs</span></div>
+    <h2 id="band"></h2>
+    <p id="bandtext"></p>
+
+    <div class="panel">
+      <p class="label lg" style="margin-bottom:16px">Where it showed up</p>
+      <div id="domains"></div>
+      <p class="say" style="margin:0">Each bar is how strongly your answers in that round matched the pattern. Reading and spelling count most toward the score.</p>
+    </div>
+
+    <div class="panel">
+      <p class="label lg">The other half of the story</p>
+      <h2 style="margin-top:10px">Dyslexic Thinking</h2>
+      <p>Four of the questions were not scored. They were about strengths. <a href="https://www.madebydyslexia.org/" target="_blank" rel="noopener">Made By Dyslexia</a>, a global charity led by dyslexic people, names six Dyslexic Thinking skills. Lit ones are where your answers leaned.</p>
+      <ul class="tags" id="skills"></ul>
+      <ul class="plain">
+        <li><a href="https://www.madebydyslexia.org/quiz" target="_blank" rel="noopener">Take the Made By Dyslexia Dyslexic Thinking test</a>, which looks at strengths, not struggles.</li>
+        <li><a href="https://www.open.edu/openlearncreate/course/index.php?categoryid=1656" target="_blank" rel="noopener">DyslexicU</a>, their free courses with The Open University.</li>
+        <li>Their guides for <a href="https://www.madebydyslexia.org/workplace/" target="_blank" rel="noopener">workplaces</a>, <a href="https://www.madebydyslexia.org/teachers/" target="_blank" rel="noopener">teachers</a> and <a href="https://www.madebydyslexia.org/parents/" target="_blank" rel="noopener">parents</a>.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <p class="label lg" style="margin-bottom:12px">Before you believe a quiz</p>
+      <ul class="plain">
+        <li>Eyesight problems, ADHD, and reading in a second language can all produce the same answers. Worth ruling out.</li>
+        <li>The score bands are scaled from published adult checklists. This exact set of questions has not been validated in a study.</li>
+        <li>For a real answer, ask for a diagnostic assessment from a psychologist or a specialist dyslexia assessor. Start with the <a href="https://dyslexiaida.org/" target="_blank" rel="noopener">International Dyslexia Association</a> (US) or the <a href="https://www.bdadyslexia.org.uk/" target="_blank" rel="noopener">British Dyslexia Association</a> (UK).</li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <button class="pill" id="share">Copy my result</button>
+      <button class="pill ghost" id="again">Go again</button>
+    </div>
+    <p class="say" id="copied" style="margin-top:12px" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>Free and open source. Nothing you answer is stored or sent anywhere. <a href="https://github.com/fuzzyplace/dyslexia-quiz" target="_blank" rel="noopener">Source on GitHub</a>.</footer>
+
+<script>
+(function(){
+  'use strict';
+  var ROUNDS = {
+    R:{name:'Reading', color:'var(--yolk)'},
+    S:{name:'Spelling and writing', color:'var(--bubblegum)'},
+    W:{name:'Finding words', color:'var(--violet)'},
+    O:{name:'Order and direction', color:'var(--sky)'},
+    Y:{name:'School years', color:'var(--coral)'},
+    T:{name:'Bonus round', color:'var(--mint)'}
+  };
+  // d: round, w: weight (0 = unscored strengths item), k: Dyslexic Thinking skill
+  var ITEMS = [
+    {d:'R',w:3,q:'You are reading along. How often does a word quietly turn into a different word that looks a lot like it?'},
+    {d:'R',w:3,q:'A long word you have never seen before turns up. How often do you have to take it apart piece by piece?'},
+    {d:'R',w:2,q:'How often do you lose your place on the page, or read the same line twice?'},
+    {d:'R',w:1,q:'How often do you feel like the slowest reader in the room?'},
+    {d:'R',w:1,q:'Someone asks you to read out loud, no warning. How often does that go badly?'},
+    {d:'R',w:1,q:'How often do you dodge reading: the long email, the instructions, the menu with too much on it?'},
+    {d:'S',w:2,q:'How often does a word you have written a hundred times still come out spelled wrong?'},
+    {d:'S',w:2,q:'You know exactly what you want to say. How often does it fall apart on the way to the page?'},
+    {d:'S',w:1,q:'How often does filling in a form mean slowing right down, or starting over?'},
+    {d:'S',w:1,q:'You copy down a phone number or a code. How often do two digits swap seats?'},
+    {d:'W',w:1,q:'How often is the word right there, and it still will not come out?'},
+    {d:'W',w:1,q:'How often do you say a word that sounds close to the one you meant?'},
+    {d:'W',w:1,q:'You meet someone new. How often is their name gone again within the minute?'},
+    {d:'O',w:1,q:'How often do you need a second to work out which way is left?'},
+    {d:'O',w:1,q:'Someone gives you three instructions in a row. How often has the third one gone by the time you start?'},
+    {d:'O',w:1,q:'How often do sequences trip you up, like the months backwards or the alphabet from the middle?'},
+    {d:'O',w:1,q:'Sums in your head. Times tables. How often do they refuse to cooperate?'},
+    {d:'O',w:1,q:'How often do you mix up a date or a time, and show up for the wrong one?'},
+    {d:'Y',w:2,q:'As a kid, how often was learning to read harder for you than it looked for everyone else?'},
+    {d:'Y',w:1,q:'At school, how often did you need extra time or extra help with reading and writing?'},
+    {d:'T',w:0,k:'Visualising',q:'How often can you see how something fits together before anyone has drawn it?'},
+    {d:'T',w:0,k:'Imagining',q:'How often do you arrive at an idea by a road nobody else took?'},
+    {d:'T',w:0,k:'Communicating',q:'How often can you explain a complicated thing simply, out loud?'},
+    {d:'T',w:0,k:'Connecting',q:'How often do you read a room faster than you read a page?'}
+  ];
+  var SKILLS = ['Visualising','Imagining','Communicating','Reasoning','Connecting','Exploring'];
+  var SCALE = ['Rarely or never','Sometimes','Often','Almost always'];
+  var QUIPS = ['Keys 1 to 4 work too.','No wrong answers. Only yours.','Go with your gut.','The audience is with you.','Steady. You are doing fine.','Nobody is timing this.'];
+  var BANDS = [
+    {max:27, title:'Few signs', text:'Your answers show few of the patterns linked with dyslexia. A screener can miss things. If reading or writing still feels harder than it should, that is worth a conversation with someone qualified.'},
+    {max:57, title:'Some signs', text:'Several of your answers match patterns that are common in dyslexia. They can come from other things too. This is not a diagnosis. If it rings true, a formal assessment is the way to find out.'},
+    {max:100, title:'Many signs', text:'Many of your answers match patterns that are common in dyslexia. Only a qualified assessor can confirm it. An assessment is a sensible next step, and plenty of very capable people have sat where you are.'}
+  ];
+
+  var answers = new Array(ITEMS.length).fill(null), i = 0, locked = false;
+  var $ = function(id){return document.getElementById(id);};
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scene(name){
+    document.body.dataset.scene = name;
+    ['intro','quiz','result'].forEach(function(s){ $(s).classList.toggle('on', s===name); });
+    window.scrollTo(0,0);
+  }
+
+  function render(){
+    var it = ITEMS[i], names = Object.keys(ROUNDS), rn = names.indexOf(it.d)+1;
+    $('round').textContent = (it.d==='T' ? '' : 'Round '+rn+': ') + ROUNDS[it.d].name;
+    $('count').textContent = (i+1)+' / '+ITEMS.length;
+    $('qno').textContent = it.d==='T' ? 'Bonus question, not scored' : 'Question '+(i+1);
+    $('qtext').textContent = it.q;
+    $('fill').style.width = (i/ITEMS.length*100)+'%';
+    $('progress').setAttribute('aria-valuenow', i);
+    $('back').disabled = i===0;
+    $('quip').textContent = QUIPS[Math.floor(i/4)%QUIPS.length];
+    var box = $('opts'); box.innerHTML='';
+    SCALE.forEach(function(label,v){
+      var b = document.createElement('button');
+      b.className = 'opt'+(answers[i]===v?' picked':''); b.type='button';
+      var k = document.createElement('kbd'); k.textContent = v+1; k.setAttribute('aria-hidden','true');
+      b.appendChild(k); b.appendChild(document.createTextNode(label));
+      b.addEventListener('click', function(){ pick(v,b); });
+      box.appendChild(b);
+    });
+    var c = $('card'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  }
+
+  function pick(v,btn){
+    if(locked) return; locked = true;
+    answers[i] = v;
+    Array.prototype.forEach.call($('opts').children,function(b){b.classList.remove('picked');});
+    if(btn) btn.classList.add('picked');
+    setTimeout(function(){
+      locked = false;
+      if(i < ITEMS.length-1){ i++; render(); } else { finish(); }
+    }, reduce ? 0 : 220);
+  }
+
+  function compute(){
+    var sum=0,max=0,dom={},skills={};
+    ITEMS.forEach(function(it,n){
+      var a = answers[n]||0;
+      if(it.w===0){ if(a>=2) skills[it.k]=true; return; }
+      sum += a*it.w; max += 3*it.w;
+      dom[it.d] = dom[it.d]||{s:0,m:0}; dom[it.d].s += a*it.w; dom[it.d].m += 3*it.w;
+    });
+    var score = Math.round(sum/max*100);
+    var band = BANDS.filter(function(b){return score<=b.max;})[0];
+    return {score:score, band:band, dom:dom, skills:skills};
+  }
+
+  function finish(){
+    var r = compute();
+    scene('result');
+    $('band').textContent = r.band.title;
+    $('bandtext').textContent = r.band.text;
+    var d = $('domains'); d.innerHTML='';
+    Object.keys(r.dom).forEach(function(k){
+      var pct = Math.round(r.dom[k].s/r.dom[k].m*100);
+      var row = document.createElement('div'); row.className='row';
+      row.innerHTML = '<span></span><span class="num"></span><div class="track"><i></i></div>';
+      row.children[0].textContent = ROUNDS[k].name;
+      row.children[1].textContent = pct+'%';
+      var bar = row.querySelector('i'); bar.style.background = ROUNDS[k].color;
+      d.appendChild(row);
+      setTimeout(function(){ bar.style.width = pct+'%'; }, 60);
+    });
+    var s = $('skills'); s.innerHTML='';
+    SKILLS.forEach(function(name){
+      var li = document.createElement('li'); li.textContent = name;
+      if(!r.skills[name]) li.className='off';
+      s.appendChild(li);
+    });
+    countUp(r.score);
+    setTimeout(function(){ $('needle').style.left = r.score+'%'; }, 60);
+    $('copied').textContent='';
+    $('share').onclick = function(){
+      var text = 'I scored '+r.score+'/100 ('+r.band.title.toLowerCase()+') on Do The Letters Behave?, a free dyslexia screener. Not a diagnosis. '+location.origin+location.pathname;
+      var done = function(){ $('copied').textContent = 'Copied. Paste it wherever you like.'; };
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, function(){ fallback(text,done); }); }
+      else fallback(text,done);
+    };
+    if(!reduce) confetti();
+  }
+
+  function fallback(text,done){
+    var t = document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0';
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ $('copied').textContent = text; }
+    document.body.removeChild(t);
+  }
+
+  function countUp(to){
+    var el = $('score');
+    if(reduce){ el.textContent = to; return; }
+    var t0 = performance.now(), dur = 1300;
+    (function tick(now){
+      var p = Math.min(1,(now-t0)/dur), e = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(to*e);
+      if(p<1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function confetti(){
+    var c = $('confetti'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight;
+    var colors = ['#ffd23f','#1ed760','#8f86ff','#ff7ab6','#ff5a4a'], bits=[];
+    for(var n=0;n<150;n++) bits.push({x:Math.random()*W,y:-20-Math.random()*H*.6,w:6+Math.random()*8,h:8+Math.random()*10,
+      vy:2+Math.random()*4,vx:-1.5+Math.random()*3,r:Math.random()*6.3,vr:-.2+Math.random()*.4,c:colors[n%5]});
+    var t0 = performance.now();
+    (function frame(now){
+      x.clearRect(0,0,W,H);
+      var alive = false;
+      bits.forEach(function(b){
+        b.x+=b.vx; b.y+=b.vy; b.r+=b.vr; if(b.y<H+30) alive=true;
+        x.save(); x.translate(b.x,b.y); x.rotate(b.r); x.fillStyle=b.c; x.fillRect(-b.w/2,-b.h/2,b.w,b.h); x.restore();
+      });
+      if(alive && now-t0<6000) requestAnimationFrame(frame); else x.clearRect(0,0,W,H);
+    })(t0);
+  }
+
+  $('start').addEventListener('click', function(){ i=0; answers.fill(null); scene('quiz'); render(); });
+  $('again').addEventListener('click', function(){ i=0; answers.fill(null); $('needle').style.left='0'; scene('quiz'); render(); });
+  $('back').addEventListener('click', function(){ if(i>0 && !locked){ i--; render(); } });
+  $('comfort').addEventListener('click', function(){
+    var on = document.body.classList.toggle('comfort'); this.setAttribute('aria-pressed', on);
+  });
+  document.addEventListener('keydown', function(e){
+    if(document.body.dataset.scene!=='quiz') return;
+    var n = parseInt(e.key,10);
+    if(n>=1 && n<=4){ pick(n-1, $('opts').children[n-1]); }
+    else if(e.key==='Backspace' || e.key==='ArrowLeft'){ if(i>0 && !locked){ i--; render(); } }
+  });
+  // test hook: /?demo=2 fills every answer with that value and shows the result
+  var m = location.search.match(/demo=([0-3])/);
+  if(m){ answers.fill(+m[1]); finish(); }
+})();
+</script>
+</body>
+</html>
