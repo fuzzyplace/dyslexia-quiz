@@ -47,6 +47,8 @@ header{position:relative;z-index:2;display:flex;align-items:center;justify-conte
 .chip{font-family:var(--shout);font-style:italic;font-weight:900;font-size:11px;line-height:1.1;text-transform:uppercase;letter-spacing:.06em;
   background:transparent;color:var(--cream);border:2px solid var(--cream);border-radius:var(--radius-pill);padding:8px 14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#music[aria-pressed="true"]{background:var(--yolk);border-color:var(--yolk);color:var(--stage)}
 main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:8px var(--space-26) 80px}
 section{display:none}
 section.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
@@ -121,7 +123,11 @@ canvas#confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
 
 <header>
   <a class="wordmark" href="./" aria-label="Do The Letters Behave? Home">letters <b>b</b>ehave.</a>
-  <button class="chip" id="comfort" aria-pressed="false" title="Bigger text and more space between letters and lines">Easy read</button>
+  <div class="chips">
+    <button class="chip" id="music" aria-pressed="false" title="Play the theme tune">Music off</button>
+    <button class="chip" id="comfort" aria-pressed="false" title="Bigger text and more space between letters and lines">Easy read</button>
+  </div>
+  <audio id="bgm" src="audio/theme.mp3" loop preload="none"></audio>
 </header>
 
 <main>
@@ -377,6 +383,12 @@ canvas#confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
   $('start').addEventListener('click', function(){ i=0; answers.fill(null); scene('quiz'); render(); });
   $('again').addEventListener('click', function(){ i=0; answers.fill(null); $('needle').style.left='0'; scene('quiz'); render(); });
   $('back').addEventListener('click', function(){ if(i>0 && !locked){ i--; render(); } });
+  $('music').addEventListener('click', function(){
+    var a = $('bgm'), btn = this;
+    if(a.paused){ a.volume = 0.5; var pr = a.play(); var on = function(){ btn.setAttribute('aria-pressed','true'); btn.textContent='Music on'; };
+      if(pr && pr.then) pr.then(on, function(){}); else on(); }
+    else { a.pause(); btn.setAttribute('aria-pressed','false'); btn.textContent='Music off'; }
+  });
   $('comfort').addEventListener('click', function(){
     var on = document.body.classList.toggle('comfort'); this.setAttribute('aria-pressed', on);
   });

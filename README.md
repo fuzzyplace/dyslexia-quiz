@@ -43,6 +43,10 @@ This project is not affiliated with or endorsed by any of these organisations.
 
 Plenty of online dyslexia quizzes ask fifty questions and then want an email address or a card number before showing the score. This one does not.
 
+## Music
+
+`audio/theme.mp3` is an instrumental theme made with Suno for this project. It plays only when the Music button is switched on.
+
 ## License
 
 MIT
